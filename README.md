@@ -6,7 +6,7 @@
 
 ![CUI](https://img.shields.io/badge/UI-CUI_1.5-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
-![截图](docs/screenshot.png)
+![截图](docs/app-screenshot.png)
 
 ## 功能
 
