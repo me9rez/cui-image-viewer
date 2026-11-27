@@ -1,0 +1,2 @@
+// Windows 资源：ID 1 的图标会被 CUI 的 Win32 后端用作窗口/任务栏图标
+1 ICON "image_viewer.ico"

@@ -11,6 +11,6 @@ FetchContent_Declare(cui
     GIT_SHALLOW    TRUE)
 FetchContent_MakeAvailable(cui)
 
-add_executable(image_viewer image_viewer.c)
+add_executable(image_viewer image_viewer.c image_viewer.rc)
 target_link_libraries(image_viewer PRIVATE cui::cui)
 cui_app_target(image_viewer)   # 无控制台窗口，只链接用到的库代码

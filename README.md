@@ -6,6 +6,8 @@
 
 ![CUI](https://img.shields.io/badge/UI-CUI_1.5-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
+![截图](docs/screenshot.png)
+
 ## 功能
 
 - **文件夹扫描**：打开任意一张图片，所在目录的全部图片（png/jpg/jpeg/bmp/gif/tga）自动进入列表，显示文件大小
@@ -49,6 +51,7 @@ image_viewer.exe <图片路径>  # 打开指定图片并列出其所在文件夹
 - 列表：`cui_list_item`（图标 + 文件名 + 大小 + 选中态）
 - 文件对话框：`cui_app_file_dialog`
 - 位置记忆：单行文本文件 `viewer.state`
+- 应用图标：`image_viewer.rc`（ID 1 的 ICO 资源，Win32 后端自动用作窗口/任务栏图标）
 
 ## 已知取舍
 
