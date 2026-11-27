@@ -28,6 +28,7 @@ typedef struct {
     unsigned long long sizes[MAX_IMAGES];
     int count;
     int sel;
+    bool dark;                        /* 明暗主题 */
     cui_texture tex;
     int w, h;
     cui_image_view view;
@@ -138,6 +139,7 @@ static void save_last(const state *s) {
     FILE *f = fopen(g_state_path, "w");
     if (!f) return;
     fprintf(f, "%s\\%s\n", s->folder, s->names[s->sel]);
+    fprintf(f, "theme %d\n", s->dark ? 1 : 0);
     fclose(f);
 }
 
@@ -163,7 +165,7 @@ static void frame(cui_ctx *ui, void *user) {
 
     cui_column(ui, .width = CUI_FILL, .height = CUI_FILL, .bg = CUI_COLOR_BACKGROUND) {
         cui_column(ui, .width = CUI_FILL, .height = CUI_FILL, .pad = 16, .gap = 12) {
-            /* 顶栏：标题 + 翻页 + 打开 */
+            /* 顶栏：标题 + 主题切换 + 翻页 + 打开 */
             cui_row(ui, .gap = 8, .align = CUI_ALIGN_CENTER, .width = CUI_FILL) {
                 cui_heading(ui, "图片查看器", 3);
                 cui_spacer(ui);
@@ -172,6 +174,12 @@ static void frame(cui_ctx *ui, void *user) {
                     goto_index(s, ui, s->sel - 1);
                 if (cui_icon_button(ui, CUI_ICON_CHEVRON_RIGHT, .tooltip = "下一张", .size = CUI_SIZE_SM))
                     goto_index(s, ui, s->sel + 1);
+                if (cui_button(ui, s->dark ? "浅色" : "深色", .icon = s->dark ? CUI_ICON_SUN : CUI_ICON_MOON,
+                               .variant = CUI_BUTTON_GHOST, .size = CUI_SIZE_SM)) {
+                    s->dark = !s->dark;
+                    cui_set_theme(ui, s->dark ? CUI_THEME_DARK : CUI_THEME_LIGHT);
+                    save_last(s);   /* 主题跟随记忆持久化 */
+                }
                 if (cui_button(ui, "打开图片", .icon = CUI_ICON_FOLDER_OPEN, .size = CUI_SIZE_SM)) {
                     char path[MAX_PATH];
                     cui_file_dialog_opts o = { 0 };
@@ -247,6 +255,7 @@ static void frame(cui_ctx *ui, void *user) {
 
 int main(int argc, char **argv) {
     static state s;
+    s.dark = true;
     cui_app_desc desc = { .title = "图片查看器", .width = 1000, .height = 680,
                           .theme = CUI_THEME_DARK, .accent = CUI_ACCENT_BLUE };
 
@@ -265,16 +274,22 @@ int main(int argc, char **argv) {
     }
     if (!seeded) {
         char last[MAX_PATH] = "";
+        int theme = -1;
         FILE *f = fopen(g_state_path, "r");
         if (f) {
+            char line[64];
             if (fgets(last, sizeof last, f)) {
                 last[strcspn(last, "\r\n")] = 0;
                 seeded = last[0] != 0;
             }
+            /* 第二行：theme 0|1（旧版状态文件没有这行，保持默认深色） */
+            if (fgets(line, sizeof line, f) && sscanf(line, "theme %d", &theme) == 1 && theme == 0)
+                s.dark = false;
             fclose(f);
         }
         if (seeded) snprintf(g_seed, sizeof g_seed, "%s", last);
     }
+    if (s.dark) desc.theme = CUI_THEME_DARK; else desc.theme = CUI_THEME_LIGHT;
     if (!seeded && argv[0]) {
         char exe[MAX_PATH] = ".";
         snprintf(exe, sizeof exe, "%s", argv[0]);
